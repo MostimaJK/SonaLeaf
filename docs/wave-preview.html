@@ -1,0 +1,49 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SonaLeaf · 录音声波预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#172540;font:14px "Microsoft YaHei",sans-serif;--blue:#002fa7;--sub:#62718a;--border:#e6ebf3}main{max-width:940px;margin:5vh auto;padding:20px}header,footer,.top,.line,.label,.now,.live,button{display:flex;align-items:center;gap:10px}header{margin:0 3px 16px}header img{width:31px}strong{font-size:18px}small,footer{font-size:13px;color:var(--sub)}.push{margin-left:auto}article{background:white;border:1px solid #e2e8f1;border-radius:22px;padding:0 26px 17px;box-shadow:0 8px 26px #19397408}.top{height:65px;border-bottom:1px solid var(--border)}.live{color:#be2441;font-weight:bold;gap:7px}.live:before{content:'';width:8px;height:8px;background:#e33758;border-radius:50%}time{font:600 18px Consolas,monospace;letter-spacing:1px}.now{gap:2px;justify-content:center;background:#eef3ff;width:46px;height:32px;border-radius:10px}.now i{width:3px;border-radius:3px;background:var(--blue)}.line{height:104px;gap:16px}.line+.line{border-top:1px solid var(--border)}.input{width:139px;flex:none}.label{font-size:16px;font-weight:600;gap:7px}.input small{display:block;margin-top:7px}.input img{width:18px}canvas{min-width:0;flex:1;width:100%;height:85px}.num{text-align:right;width:78px;font:600 16px Consolas,monospace;white-space:nowrap}.num small{display:block;font:12px "Microsoft YaHei";margin-top:6px}.axis{display:flex;justify-content:space-between;margin:0 94px 0 155px;font:12px Consolas;color:var(--sub)}.axis span:last-child{color:var(--blue)}footer{margin:14px 2px}button{border:1px solid #dae1ec;background:white;padding:8px 14px;border-radius:10px;font:inherit;color:var(--blue);cursor:pointer}button:hover{background:#e8efff}button[aria-pressed=true]{background:var(--blue);color:white}.paused .live{color:var(--sub)}.paused .live:before{background:var(--sub)}@media(max-width:650px){main{padding:10px}article{padding:0 12px 14px}.line{gap:5px}.input{width:94px}.input small,small,footer{font-size:11px}.label{font-size:13px}.num{width:59px;font-size:13px}.axis{margin:0 64px 0 99px}header,footer{flex-wrap:wrap}.top{gap:5px}.top small{font-size:10px}time{font-size:14px}button{padding:7px 9px}}@media(prefers-color-scheme:dark){body{background:#131924;color:#ecf3ff;--sub:#adbad0;--blue:#8cb1ff;--border:#313c50}article,button,.now{background:#1d2533;border-color:#354259}.input img{filter:invert(1)}.live{color:#ff8196}button:hover{background:#263954}button[aria-pressed=true]{color:#142035}}
+</style>
+<main><header><img src="../apps/desktop/assets/studio/app.png"><strong>SonaLeaf · 声页</strong><small class=push>双轨声波预览　/　模拟信号</small></header>
+<article><div class=top><span class=live id=state>录音中</span><time>00:00:12</time><small class=push>现有悬浮窗动效</small><div class=now><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class=line><div class=input><div class=label><img src="../apps/desktop/src/product/icons/VolumeHighIcon.svg">电脑声音</div><small>腾讯会议</small></div><canvas></canvas><div class=num></div></div>
+<div class=line><div class=input><div class=label><img src="../apps/desktop/src/product/icons/Mic01Icon.svg">麦克风</div><small>麦克风阵列（内置）</small></div><canvas></canvas><div class=num></div></div>
+<div class=axis><span>−8 s</span><span>−6 s</span><span>−4 s</span><span>−2 s</span><span>现在</span></div></article>
+<footer><span id=desc>模拟对话</span><button class=push id=mic aria-pressed=false>模拟麦克风静音</button><button id=pause>暂停预览</button></footer></main>
+<script>
+const $=q=>document.querySelector(q),all=q=>Array.from(document.querySelectorAll(q)),loops=[[[.05,1.26],[1.42,2.16],[4.44,5.74],[6.14,6.76]],[[2.32,3.1],[3.28,4.06],[5.23,6.47],[7.12,7.68]]];
+let muted=false,transitions=[],t=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,prior=0;
+function amp(x,ch){
+ if(ch && transitions.findLast(e=>e.t<=x)?.mute)return 0;
+ const p=(x%8+8)%8,range=loops[ch].find(([a,b])=>a<p&&p<b);
+ if(!range)return 0;
+ const [a,b]=range,u=p-a;
+ return Math.min(1,u*10,(b-p)*10)*(.45+.55*Math.sin(13*u+ch)**2)*(.27+.73*Math.sin(p*74+ch*2+Math.sin(34*u))**2);
+}
+function draw(s){
+ const dpr=devicePixelRatio,dark=matchMedia('(prefers-color-scheme:dark)').matches;
+ const colors=dark?['#91b5ff','#57d6cd']:['#0036ba','#07867f'];
+ const peaks=[];
+ all('canvas').forEach((el,ch)=>{
+  const w=el.clientWidth,h=el.clientHeight,c=el.getContext('2d');
+  if(el.width!==Math.round(w*dpr)||el.height!==h*dpr){el.width=Math.round(w*dpr);el.height=h*dpr}
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+  c.fillStyle=dark?'#34425a':'#ebeff6';for(let j=0;j<4;j++)c.fillRect(Math.round((w-6)*j/4)+2,7,1,h-14);
+  const step=8/132;
+  for(let k=Math.floor(s/step)-132;k<=Math.floor(s/step);k++){
+    let x=(1-(s-k*step)/8)*(w-6)+2,v=amp(k*step,ch),bar=2.5+v*(h-8);
+    c.fillStyle=v?colors[ch]:(dark?'#47546b':'#ced7e6');c.beginPath();c.roundRect(x,h/2-bar/2,Math.min(3.2,w/183),bar,2);c.fill();
+  }
+  let peak=Math.max(...Array.from({length:6},(_,i)=>amp(s-i*.015,ch)));peaks.push(peak);
+  const n=all('.num')[ch];n.style.color=peak?colors[ch]:'var(--sub)';
+  n.innerHTML=(peak?'−'+Math.round(10-20*Math.log10(peak)):'−∞')+' dB<small>'+(ch&&muted?'已静音':peak?'有声音':'安静')+'</small>';
+ });
+ all('.now i').forEach((el,i)=>{let v=Math.min(1,Math.hypot(...peaks));el.style.height=Math.max(4,Math.min(20,20*(.4+v*.9)*(1-Math.abs(i-2)*.21)*(.7+.3*Math.sin(s*8.5+i*.68))))+'px'});
+ $('time').textContent=new Date(12000+s*1000).toISOString().slice(11,19);
+ $('#desc').textContent=peaks[0]?(peaks[1]?'双方同时说话':'对方说话'):(peaks[1]?'我在说话':'双方停顿');
+}
+function sync(){document.body.classList.toggle('paused',paused);$('#state').textContent=paused?'已暂停':'录音中';$('#pause').textContent=paused?'继续预览':'暂停预览'}
+$('#pause').onclick=()=>{paused=!paused;sync()};
+$('#mic').onclick=()=>{muted=!muted;transitions.push({t,mute:muted});transitions=transitions.filter((v,i)=>i===transitions.length-1||transitions[i+1].t>t-9);$('#mic').textContent=muted?'恢复麦克风':'模拟麦克风静音';$('#mic').setAttribute('aria-pressed',muted);draw(t)};
+function tick(now){if(!paused&&prior&&now-prior>=32){t+=Math.min(.1,(now-prior)/1000);draw(t);prior=now}if(!prior||paused)prior=now;requestAnimationFrame(tick)}
+sync();draw(0);onresize=()=>draw(t);if(!location.search.includes('frames'))requestAnimationFrame(tick);
+</script></html>

@@ -1,0 +1,73 @@
+target/
+**/.build/
+node_modules/
+.pnpm-store/
+.DS_Store
+.shuttle/
+Secrets*.toml
+.env
+.env.*
+!.env.sample
+.venv
+**/__pycache__/
+.supabase/
+.stripe/
+supabase/.seed/
+
+*storybook.log
+.cache/
+
+internal
+.turbo
+.process-compose/
+.pc_env
+
+**/examples/out/
+
+# Local Netlify folder
+.netlify
+
+# TypeScript incremental build cache
+*.tsbuildinfo
+
+# Agent scratch / reference material (not for commit)
+.tmp/
+.changelog-hmr-*/
+.codex-security-artifacts-*/
+.codex-security-work-ledger-*.jsonl
+.claude/launch.json
+
+# Web build and deployment outputs
+.vercel/
+.output/
+.nitro/
+
+# Local portable builds, private recordings, models and absolute shortcuts
+/LocalBuild/
+/.sonaleaf-tools/
+/*.lnk
+
+# Local configuration, recordings and generated artifacts
+/Data/
+/Models/
+/Runtime/
+/Downloads/
+/Exports/
+/portable.toml
+/storage-folders.toml
+/last-application.txt
+*.sqlite-wal
+*.sqlite-shm
+*.pdb
+*.next
+__pycache__/
+*.pyc
+.env
+.env.local
+.env.*.local
+
+# Historical upstream release feed and docs for services absent in this Windows edition
+/packages/changelog/
+/docs/reference/api-cloud.mdx
+/docs/reference/webhooks.mdx
+/docs/reference/errors.mdx

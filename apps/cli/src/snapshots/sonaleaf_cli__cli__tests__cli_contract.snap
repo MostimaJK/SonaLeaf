@@ -1,0 +1,385 @@
+---
+source: apps/cli/src/cli.rs
+expression: canonicalize_json(contract)
+---
+{
+  "about": "Read local SonaLeaf notes and transcripts",
+  "global_options": [
+    {
+      "flags": "--base",
+      "is_flag": false,
+      "required": false,
+      "value_name": "DIR"
+    },
+    {
+      "flags": "--db-path",
+      "is_flag": false,
+      "required": false,
+      "value_name": "FILE"
+    },
+    {
+      "flags": "--json",
+      "is_flag": true,
+      "required": false
+    }
+  ],
+  "name": "SonaLeaf-CLI",
+  "options": [
+    {
+      "flags": "-h, --help",
+      "help": "Print help",
+      "is_flag": false,
+      "required": false
+    },
+    {
+      "flags": "-V, --version",
+      "help": "Print version",
+      "is_flag": false,
+      "required": false
+    }
+  ],
+  "subcommands": [
+    {
+      "about": "Check the local CLI and database connection without changing data",
+      "name": "SonaLeaf-CLI doctor",
+      "options": [
+        {
+          "flags": "-h, --help",
+          "help": "Print help",
+          "is_flag": false,
+          "required": false
+        }
+      ],
+      "synopsis": "SonaLeaf-CLI doctor [-h]"
+    },
+    {
+      "about": "Check the portable database and verify unlocked primary recordings by size and SHA-256",
+      "name": "SonaLeaf-CLI verify-recordings",
+      "options": [
+        {
+          "flags": "-h, --help",
+          "help": "Print help",
+          "is_flag": false,
+          "required": false
+        }
+      ],
+      "synopsis": "SonaLeaf-CLI verify-recordings [-h]"
+    },
+    {
+      "about": "Browse and export meetings",
+      "name": "SonaLeaf-CLI meetings",
+      "options": [
+        {
+          "flags": "-h, --help",
+          "help": "Print help",
+          "is_flag": false,
+          "required": false
+        }
+      ],
+      "subcommands": [
+        {
+          "about": "List meetings, optionally filtered by text, recurring series, or folder",
+          "name": "SonaLeaf-CLI meetings list",
+          "options": [
+            {
+              "flags": "-q, --query",
+              "is_flag": false,
+              "required": false,
+              "value_name": "QUERY"
+            },
+            {
+              "flags": "--series-id",
+              "is_flag": false,
+              "required": false,
+              "value_name": "SERIES_ID"
+            },
+            {
+              "flags": "--since",
+              "help": "Inclusive start (RFC3339 with offset or YYYY-MM-DD UTC)",
+              "is_flag": false,
+              "required": false,
+              "value_name": "SINCE"
+            },
+            {
+              "flags": "--until",
+              "help": "Exclusive end (RFC3339 with offset or YYYY-MM-DD UTC)",
+              "is_flag": false,
+              "required": false,
+              "value_name": "UNTIL"
+            },
+            {
+              "flags": "--folder",
+              "help": "Folder path, including its subfolders (local source only)",
+              "is_flag": false,
+              "required": false,
+              "value_name": "PATH"
+            },
+            {
+              "default": "20",
+              "flags": "--limit",
+              "help": "Maximum results (1-200)",
+              "is_flag": false,
+              "required": false,
+              "value_name": "LIMIT"
+            },
+            {
+              "default": "0",
+              "flags": "--offset",
+              "help": "Number of results to skip",
+              "is_flag": false,
+              "required": false,
+              "value_name": "OFFSET"
+            },
+            {
+              "flags": "-h, --help",
+              "help": "Print help",
+              "is_flag": false,
+              "required": false
+            }
+          ],
+          "synopsis": "SonaLeaf-CLI meetings list [-q] [--series-id] [--since] [--until] [--folder] [--limit] [--offset] [-h]"
+        },
+        {
+          "about": "List meeting folders, including empty and parent folders (local source only)",
+          "name": "SonaLeaf-CLI meetings folders",
+          "options": [
+            {
+              "flags": "-q, --query",
+              "help": "Case-insensitive folder path substring",
+              "is_flag": false,
+              "required": false,
+              "value_name": "QUERY"
+            },
+            {
+              "default": "100",
+              "flags": "--limit",
+              "help": "Maximum results (1-200)",
+              "is_flag": false,
+              "required": false,
+              "value_name": "LIMIT"
+            },
+            {
+              "default": "0",
+              "flags": "--offset",
+              "help": "Number of results to skip",
+              "is_flag": false,
+              "required": false,
+              "value_name": "OFFSET"
+            },
+            {
+              "flags": "-h, --help",
+              "help": "Print help",
+              "is_flag": false,
+              "required": false
+            }
+          ],
+          "synopsis": "SonaLeaf-CLI meetings folders [-q] [--limit] [--offset] [-h]"
+        },
+        {
+          "about": "Show meeting metadata, notes, summaries, people, and action items",
+          "arguments": [
+            {
+              "name": "ID",
+              "required": true
+            }
+          ],
+          "name": "SonaLeaf-CLI meetings get",
+          "options": [
+            {
+              "flags": "-h, --help",
+              "help": "Print help",
+              "is_flag": false,
+              "required": false
+            }
+          ],
+          "synopsis": "SonaLeaf-CLI meetings get [-h] <id>"
+        },
+        {
+          "about": "Show the note or generated summaries for a meeting",
+          "arguments": [
+            {
+              "name": "ID",
+              "required": true
+            }
+          ],
+          "name": "SonaLeaf-CLI meetings note",
+          "options": [
+            {
+              "default": "note",
+              "flags": "--kind",
+              "is_flag": false,
+              "possible_values": [
+                "note",
+                "summary",
+                "all"
+              ],
+              "required": false,
+              "value_name": "KIND"
+            },
+            {
+              "flags": "-h, --help",
+              "help": "Print help",
+              "is_flag": false,
+              "required": false
+            }
+          ],
+          "synopsis": "SonaLeaf-CLI meetings note [--kind] [-h] <id>"
+        },
+        {
+          "about": "Show a bounded page of a meeting transcript",
+          "arguments": [
+            {
+              "name": "ID",
+              "required": true
+            }
+          ],
+          "name": "SonaLeaf-CLI meetings transcript",
+          "options": [
+            {
+              "default": "200",
+              "flags": "--limit",
+              "help": "Maximum transcript words (1-500)",
+              "is_flag": false,
+              "required": false,
+              "value_name": "LIMIT"
+            },
+            {
+              "default": "0",
+              "flags": "--offset",
+              "help": "Word offset",
+              "is_flag": false,
+              "required": false,
+              "value_name": "OFFSET"
+            },
+            {
+              "flags": "-h, --help",
+              "help": "Print help",
+              "is_flag": false,
+              "required": false
+            }
+          ],
+          "synopsis": "SonaLeaf-CLI meetings transcript [--limit] [--offset] [-h] <id>"
+        },
+        {
+          "about": "List meetings from the same recurring series",
+          "arguments": [
+            {
+              "name": "ID",
+              "required": true
+            }
+          ],
+          "name": "SonaLeaf-CLI meetings history",
+          "options": [
+            {
+              "default": "20",
+              "flags": "--limit",
+              "help": "Maximum meetings (1-200)",
+              "is_flag": false,
+              "required": false,
+              "value_name": "LIMIT"
+            },
+            {
+              "default": "0",
+              "flags": "--offset",
+              "help": "Number of meetings to skip",
+              "is_flag": false,
+              "required": false,
+              "value_name": "OFFSET"
+            },
+            {
+              "flags": "-h, --help",
+              "help": "Print help",
+              "is_flag": false,
+              "required": false
+            }
+          ],
+          "synopsis": "SonaLeaf-CLI meetings history [--limit] [--offset] [-h] <id>"
+        },
+        {
+          "about": "Export a meeting to Markdown or JSON",
+          "arguments": [
+            {
+              "name": "ID",
+              "required": true
+            }
+          ],
+          "name": "SonaLeaf-CLI meetings export",
+          "options": [
+            {
+              "default": "markdown",
+              "flags": "--format",
+              "is_flag": false,
+              "possible_values": [
+                "markdown",
+                "json"
+              ],
+              "required": false,
+              "value_name": "FORMAT"
+            },
+            {
+              "flags": "-o, --output",
+              "is_flag": false,
+              "required": false,
+              "value_name": "FILE"
+            },
+            {
+              "flags": "--force",
+              "help": "Replace an existing output file",
+              "is_flag": true,
+              "required": false
+            },
+            {
+              "flags": "-h, --help",
+              "help": "Print help",
+              "is_flag": false,
+              "required": false
+            }
+          ],
+          "synopsis": "SonaLeaf-CLI meetings export [--format] [-o] [--force] [-h] <id>"
+        }
+      ],
+      "synopsis": "SonaLeaf-CLI meetings [-h] <command>"
+    },
+    {
+      "about": "Print a portable MCP client entry. By default this grants access to all local meetings",
+      "name": "SonaLeaf-CLI mcp-config",
+      "options": [
+        {
+          "flags": "--meeting",
+          "help": "Limit access to a single meeting",
+          "is_flag": false,
+          "required": false,
+          "value_name": "MEETING_ID"
+        },
+        {
+          "flags": "-h, --help",
+          "help": "Print help",
+          "is_flag": false,
+          "required": false
+        }
+      ],
+      "synopsis": "SonaLeaf-CLI mcp-config [--meeting] [-h]"
+    },
+    {
+      "about": "Run the read-only SonaLeaf MCP server over stdio",
+      "name": "SonaLeaf-CLI mcp",
+      "options": [
+        {
+          "flags": "--meeting",
+          "help": "Expose only this meeting, and its transcript",
+          "is_flag": false,
+          "required": false,
+          "value_name": "MEETING_ID"
+        },
+        {
+          "flags": "-h, --help",
+          "help": "Print help",
+          "is_flag": false,
+          "required": false
+        }
+      ],
+      "synopsis": "SonaLeaf-CLI mcp [--meeting] [-h]"
+    }
+  ],
+  "synopsis": "SonaLeaf-CLI [--base] [--db-path] [--json] [-h] [-V] <command>"
+}
