@@ -67,7 +67,7 @@ if len(sys.argv)>1:
   for f in keep:
    assert (p/f).read_bytes()==b'keep'
   if zip_only:
-   subprocess.run([sys.executable,'-X','utf8',root/'Test-SonaLeaf-Agent.py','--cli',p/'SonaLeaf-CLI.exe','--require-revision'],check=True,timeout=90)
+   subprocess.run([sys.executable,'-X','utf8',root/'Test-SonaLeaf-Agent.py','--cli',p/'SonaLeaf-CLI.exe','--require-revision','--fixture'],check=True,timeout=90)
  print('PASS package whitelist, integrity and upgrade')
 with tempfile.TemporaryDirectory(dir=root/'LocalBuild',prefix='克莱因 测试 ') as d:
  p=Path(d); exe=p/'SonaLeaf-CLI.exe'

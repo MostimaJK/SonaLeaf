@@ -23,10 +23,15 @@ CLI = BUILD / "SonaLeaf" / "SonaLeaf-CLI.exe"
 MEETING = "synthetic-zh"
 
 
-def seed(db):
-    log = (BUILD / "cn-isolated.log").read_text(encoding="utf-8-sig")
-    assert "test result: ok. 2 passed" in log
-    lines = re.findall(r"websocket ([01]): ([^\r\n]+)", log)
+def seed(db, fixture):
+    if fixture:
+        # Packaging checks CLI/MCP pagination without a speech model or previous run.
+        lines = [("0", "请确认会议时间"), ("1", "周一上午十点"), ("0", "我来准备资料"),
+                 ("1", "我会发送邀请"), ("0", "下周见")]
+    else:
+        log = (BUILD / "cn-isolated.log").read_text(encoding="utf-8-sig")
+        assert "test result: ok. 2 passed" in log
+        lines = re.findall(r"websocket ([01]): ([^\r\n]+)", log)
     assert len(lines) >= 4 and {c for c, _ in lines} == {"0", "1"}
     words = [
         dict(id=f"w{i}", text=text, start_ms=i * 1000, end_ms=i * 1000 + 900,
@@ -162,8 +167,8 @@ def verify_summary_access(db, command, cli, call):
     print("PASS lock blocks subsequent CLI/MCP summary reads and exports, prior export remains")
 
 
-def verify(db, require_revision):
-    original = seed(db)
+def verify(db, require_revision, fixture):
+    original = seed(db, fixture)
     command = [str(CLI), "--db-path", str(db)]
 
     def cli(*args):
@@ -261,11 +266,12 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O so all assertions execute")
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fixture", action="store_true", help="Use synthetic text for the portable package test")
     parser.add_argument("--require-revision", action="store_true")
     parser.add_argument("--cli", type=Path, default=CLI)
     args = parser.parse_args()
     CLI = args.cli.resolve(strict=True)
     print(platform.platform(), platform.python_version(), hashlib.sha256(CLI.read_bytes()).hexdigest())
     with tempfile.TemporaryDirectory(prefix="中文 分页 ", dir=BUILD) as folder:
-        verify(Path(folder) / "library.sqlite", args.require_revision)
+        verify(Path(folder) / "library.sqlite", args.require_revision, args.fixture)
     print("PASS stdio server exited and temporary fixture removed")
